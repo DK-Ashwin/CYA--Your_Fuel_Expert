@@ -22,6 +22,40 @@ import {
 import QRCodeDisplay from './components/QRCodeDisplay';
 import HistoryLog from './components/HistoryLog';
 
+function formatUpiTarget(appSelected, inputValue) {
+  const trimmed = (inputValue || '').trim();
+  if (!trimmed) return '';
+
+  const app = (appSelected || '').toLowerCase();
+  if (app === 'phonepe') {
+    // PhonePe maps 10-digit mobile number to @ybl
+    const clean = trimmed.replace(/\D/g, '');
+    return clean ? `${clean}@ybl` : '';
+  } else if (app === 'paytm') {
+    // Paytm maps 10-digit mobile number to @paytm
+    const clean = trimmed.replace(/\D/g, '');
+    return clean ? `${clean}@paytm` : '';
+  } else {
+    // Google Pay / Custom: Full exact UPI ID string (e.g. yourname@oksbi)
+    return trimmed;
+  }
+}
+
+function generateUpiUri(appType, inputValue, payeeName = 'Recipient', amount = null, note = null) {
+  const vpa = formatUpiTarget(appType, inputValue);
+  if (!vpa) return '';
+
+  // Construct NPCI standard UPI URI scheme encoded into the QR
+  let uri = `upi://pay?pa=${encodeURIComponent(vpa)}&pn=${encodeURIComponent(payeeName || 'Recipient')}&cu=INR`;
+  if (amount !== null && amount !== undefined && amount !== '') {
+    uri += `&am=${parseFloat(amount).toFixed(2)}`;
+  }
+  if (note) {
+    uri += `&tn=${encodeURIComponent(note)}`;
+  }
+  return uri;
+}
+
 export default function App() {
   // Input fields state
   const [carName, setCarName] = useState('');
@@ -33,9 +67,10 @@ export default function App() {
   
   // Payment state
   const [collectorName, setCollectorName] = useState('You');
-  const [upiProvider, setUpiProvider] = useState('phonepe');
+  const [upiProvider, setUpiProvider] = useState('gpay');
   const [upiInput, setUpiInput] = useState(''); // Mobile number or custom UPI ID
   const [upiId, setUpiId] = useState('');
+  const [isPinEnabled, setIsPinEnabled] = useState(false);
   const [pin, setPin] = useState('');
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [enteredPin, setEnteredPin] = useState('');
@@ -119,22 +154,8 @@ export default function App() {
       return;
     }
 
-    if (upiProvider === 'custom') {
-      setUpiId(trimmed);
-    } else {
-      // Auto-generate standard format if input is a phone number or string
-      // Clean phone number (keep digits)
-      const cleanPhone = trimmed.replace(/\D/g, '');
-      const base = cleanPhone.length === 10 ? cleanPhone : trimmed;
-
-      if (upiProvider === 'phonepe') {
-        setUpiId(`${base}@ybl`);
-      } else if (upiProvider === 'paytm') {
-        setUpiId(`${base}@paytm`);
-      } else if (upiProvider === 'bhim') {
-        setUpiId(`${base}@upi`);
-      }
-    }
+    const formatted = formatUpiTarget(upiProvider, trimmed);
+    setUpiId(formatted || '');
   }, [upiProvider, upiInput, collectorName]);
 
   // Handle calculations
@@ -149,11 +170,11 @@ export default function App() {
   const totalTravelersCount = travelers.length;
   const paidCount = travelers.filter(t => paidTravelers[t]).length;
   const isTripCompleted = totalTravelersCount > 0 && paidCount === totalTravelersCount;
-  const isLocked = isTripCompleted && pin.length === 4 && !isUnlocked;
+  const isLocked = isPinEnabled && isTripCompleted && pin.length === 4 && !isUnlocked;
 
-  // Build UPI string
+  // Build UPI string using generateUpiUri
   const upiString = upiId 
-    ? `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(collectorName)}&am=${costPerPerson.toFixed(2)}&cu=INR&tn=${encodeURIComponent('Fuel split for ' + (carName || 'Trip'))}`
+    ? generateUpiUri(upiProvider, upiInput, collectorName || 'Recipient', costPerPerson, 'Fuel split for ' + (carName || 'Trip'))
     : '';
 
   // Handle Traveler actions
@@ -248,12 +269,24 @@ export default function App() {
   const handleCalculateAndSave = () => {
     if (travelers.length === 0) return;
 
-    if (collectorName !== 'NILL' && upiProvider !== 'nill' && !upiInput.trim()) {
-      alert(`Please enter a valid ${upiProvider === 'custom' ? 'UPI ID' : 'Mobile Number'}.`);
-      return;
+    if (collectorName !== 'NILL' && upiProvider !== 'nill') {
+      const isMobile = upiProvider === 'phonepe' || upiProvider === 'paytm';
+      if (isMobile) {
+        const cleanPhone = upiInput.trim().replace(/\D/g, '');
+        if (cleanPhone.length !== 10) {
+          alert('Please enter a valid 10-digit Mobile Number.');
+          return;
+        }
+      } else {
+        const trimmed = upiInput.trim();
+        if (!trimmed || !trimmed.includes('@')) {
+          alert('Please enter your full exact UPI ID including bank handle (e.g. yourname@oksbi).');
+          return;
+        }
+      }
     }
 
-    if (collectorName !== 'NILL' && pin.length !== 4) {
+    if (isPinEnabled && collectorName !== 'NILL' && pin.length !== 4) {
       alert('Please set a 4-digit security PIN in Step 3 before generating the QR code.');
       return;
     }
@@ -297,7 +330,7 @@ export default function App() {
       totalCost: totalCost,
       costPerPerson: costPerPerson,
       paidTravelers: updatedPaid,
-      pin: pin
+      pin: isPinEnabled ? pin : ''
     };
 
     let updatedHistory;
@@ -324,11 +357,12 @@ export default function App() {
     setFuelPrice('100');
     setTravelers(['You', 'Friend 1', 'Friend 2']);
     setCollectorName('You');
-    setUpiProvider('phonepe');
+    setUpiProvider('gpay');
     setUpiInput('');
     setUpiId('');
     setPaidTravelers({});
     setActiveHistoryId(null);
+    setIsPinEnabled(false);
     setPin('');
     setIsUnlocked(false);
     setEnteredPin('');
@@ -349,7 +383,13 @@ export default function App() {
     setActiveHistoryId(record.id);
 
     // Load PIN
-    setPin(record.pin || '');
+    if (record.pin && record.pin.length === 4) {
+      setIsPinEnabled(true);
+      setPin(record.pin);
+    } else {
+      setIsPinEnabled(false);
+      setPin('');
+    }
     setIsUnlocked(false);
     setEnteredPin('');
     setPinError('');
@@ -363,7 +403,7 @@ export default function App() {
         setUpiProvider('paytm');
         setUpiInput(record.collectorUpiId.replace('@paytm', ''));
       } else if (record.collectorUpiId.endsWith('@upi')) {
-        setUpiProvider('bhim');
+        setUpiProvider('gpay');
         setUpiInput(record.collectorUpiId.replace('@upi', ''));
       } else {
         setUpiProvider('custom');
@@ -371,7 +411,7 @@ export default function App() {
       }
     } else {
       setUpiInput('');
-      setUpiProvider('phonepe');
+      setUpiProvider('gpay');
     }
 
     // Switch view to calculator and jump directly to Step 4 (UPI UI)
@@ -637,7 +677,7 @@ export default function App() {
               </h2>
               
               <div className="settlement-panel">
-                <div className="form-group">
+                <div className="form-group" style={{ marginBottom: 0 }}>
                   <label className="form-label" htmlFor="collector-select">Who is collecting the money?</label>
                   <select
                     id="collector-select"
@@ -661,72 +701,161 @@ export default function App() {
 
                 {travelers.length > 0 && collectorName !== 'NILL' && (
                   <>
-                    <div className="upi-setup-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
-                      <div className="form-group" style={{ marginBottom: 0 }}>
-                        <label className="form-label" htmlFor="provider-select">UPI App / ID</label>
-                        <select
-                          id="provider-select"
-                          className="dropdown-select"
-                          value={upiProvider}
-                          onChange={(e) => {
-                            setUpiProvider(e.target.value);
-                            setUpiInput('');
-                          }}
-                        >
-                          <option value="phonepe">PhonePe</option>
-                          <option value="paytm">Paytm</option>
-                          <option value="bhim">BHIM / UPI</option>
-                          <option value="custom">Custom UPI ID</option>
-                        </select>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                      <div className="upi-setup-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
+                        <div className="form-group" style={{ marginBottom: 0 }}>
+                          <label className="form-label" htmlFor="provider-select">UPI App / ID</label>
+                          <select
+                            id="provider-select"
+                            className="dropdown-select"
+                            value={upiProvider}
+                            onChange={(e) => {
+                              setUpiProvider(e.target.value);
+                              setUpiInput('');
+                            }}
+                          >
+                            <option value="phonepe">PhonePe (Mobile No.)</option>
+                            <option value="paytm">Paytm (Mobile No.)</option>
+                            <option value="gpay">Google Pay (Full UPI ID)</option>
+                            <option value="custom">Custom UPI ID</option>
+                          </select>
+                        </div>
+
+                        <div className="form-group" style={{ marginBottom: 0 }}>
+                          <label className="form-label" htmlFor="upi-input">
+                            {upiProvider === 'phonepe' || upiProvider === 'paytm'
+                              ? '10-Digit Mobile Number'
+                              : (upiProvider === 'gpay' ? 'Full Google Pay UPI ID' : 'Full UPI ID')}
+                          </label>
+                          <input
+                            id="upi-input"
+                            type={upiProvider === 'phonepe' || upiProvider === 'paytm' ? 'tel' : 'text'}
+                            inputMode={upiProvider === 'phonepe' || upiProvider === 'paytm' ? 'numeric' : 'text'}
+                            maxLength={upiProvider === 'phonepe' || upiProvider === 'paytm' ? 10 : undefined}
+                            className="form-input form-input-no-icon"
+                            placeholder={
+                              upiProvider === 'phonepe' || upiProvider === 'paytm'
+                                ? 'e.g. 9876543210'
+                                : (upiProvider === 'gpay' ? 'e.g. yourname@oksbi' : 'e.g. username@bank')
+                            }
+                            value={upiInput}
+                            onChange={(e) => {
+                              const val = (upiProvider === 'phonepe' || upiProvider === 'paytm')
+                                ? e.target.value.replace(/\D/g, '').slice(0, 10)
+                                : e.target.value;
+                              setUpiInput(val);
+                            }}
+                          />
+                        </div>
                       </div>
 
-                      <div className="form-group" style={{ marginBottom: 0 }}>
-                        <label className="form-label" htmlFor="upi-input">
-                          {upiProvider === 'custom' ? 'Enter UPI ID' : 'Mobile Number'}
-                        </label>
-                        <input
-                          id="upi-input"
-                          type="text"
-                          className="form-input form-input-no-icon"
-                          placeholder={
-                            upiProvider === 'custom' 
-                              ? 'e.g. name@axisbank' 
-                              : 'e.g. 9876543210'
-                          }
-                          value={upiInput}
-                          onChange={(e) => setUpiInput(e.target.value)}
-                        />
-                      </div>
+                      {upiProvider === 'gpay' && (
+                        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                          💡 Enter your full exact UPI ID from GPay (e.g. <code>yourname@oksbi</code>).
+                        </div>
+                      )}
+
+                      {upiId && (
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
+                          Generated UPI Target: <span className="accent-text" style={{ fontWeight: 600 }}>{upiId}</span>
+                        </div>
+                      )}
                     </div>
 
-                    {upiId && (
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '-0.5rem' }}>
-                        Generated UPI Target: <span className="accent-text">{upiId}</span>
+                    {/* Security PIN Toggle Option */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                      <div className="toggle-container-sm">
+                        <div className="toggle-container">
+                          <div className="toggle-wrap">
+                            <input
+                              type="checkbox"
+                              id="pin-security-toggle"
+                              className="toggle-input"
+                              checked={isPinEnabled}
+                              onChange={(e) => {
+                                const checked = e.target.checked;
+                                setIsPinEnabled(checked);
+                                if (!checked) {
+                                  setPin('');
+                                }
+                              }}
+                            />
+                            <label className="toggle-track" htmlFor="pin-security-toggle">
+                              <div className="track-lines">
+                                <div className="track-line"></div>
+                              </div>
+                              <div className="toggle-thumb">
+                                <div className="thumb-core"></div>
+                                <div className="thumb-inner"></div>
+                                <div className="thumb-scan"></div>
+                                <div className="thumb-particles">
+                                  <div className="thumb-particle"></div>
+                                  <div className="thumb-particle"></div>
+                                  <div className="thumb-particle"></div>
+                                  <div className="thumb-particle"></div>
+                                  <div className="thumb-particle"></div>
+                                </div>
+                              </div>
+                              <div className="toggle-data">
+                                <div className="data-text off">OFF</div>
+                                <div className="data-text on">ON</div>
+                                <div className="status-indicator off"></div>
+                                <div className="status-indicator on"></div>
+                              </div>
+                              <div className="energy-rings">
+                                <div className="energy-ring"></div>
+                                <div className="energy-ring"></div>
+                                <div className="energy-ring"></div>
+                              </div>
+                              <div className="interface-lines">
+                                <div className="interface-line"></div>
+                                <div className="interface-line"></div>
+                                <div className="interface-line"></div>
+                                <div className="interface-line"></div>
+                                <div className="interface-line"></div>
+                                <div className="interface-line"></div>
+                              </div>
+                              <div className="toggle-reflection"></div>
+                              <div className="holo-glow"></div>
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+
+                      <label htmlFor="pin-security-toggle" style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: '2px', userSelect: 'none' }}>
+                        <span style={{ fontSize: '0.82rem', fontWeight: 600, color: isPinEnabled ? 'var(--accent-emerald)' : 'var(--text-secondary)' }}>
+                          {isPinEnabled ? 'Security PIN Protection (ON)' : 'Security PIN Protection (OFF)'}
+                        </span>
+                        <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                          {isPinEnabled ? 'Controls lock after all payments complete' : 'Turn ON to require a 4-digit PIN for settlement controls'}
+                        </span>
+                      </label>
+                    </div>
+
+                    {isPinEnabled && (
+                      <div className="form-group" style={{ marginBottom: 0, animation: 'slideIn var(--transition-normal)' }}>
+                        <label className="form-label" htmlFor="unlock-pin">
+                          Set 4-Digit Unlock PIN <span className="help-text">(Required to lock/unlock settlement controls)</span>
+                        </label>
+                        <div className="input-container">
+                          <Lock size={16} className="input-icon" />
+                          <input
+                            id="unlock-pin"
+                            type="text"
+                            maxLength={4}
+                            className="form-input"
+                            placeholder="e.g. 1234"
+                            value={pin}
+                            onChange={(e) => {
+                              const val = e.target.value.replace(/\D/g, '');
+                              if (val.length <= 4) {
+                                setPin(val);
+                              }
+                            }}
+                          />
+                        </div>
                       </div>
                     )}
-
-                    <div className="form-group" style={{ marginTop: '1.25rem' }}>
-                      <label className="form-label" htmlFor="unlock-pin">
-                        Set 4-Digit Unlock PIN <span className="help-text">(Required to lock/unlock settlement controls)</span>
-                      </label>
-                      <div className="input-container">
-                        <Lock size={16} className="input-icon" />
-                        <input
-                          id="unlock-pin"
-                          type="text"
-                          maxLength={4}
-                          className="form-input"
-                          placeholder="e.g. 1234"
-                          value={pin}
-                          onChange={(e) => {
-                            const val = e.target.value.replace(/\D/g, '');
-                            if (val.length <= 4) {
-                              setPin(val);
-                            }
-                          }}
-                        />
-                      </div>
-                    </div>
                   </>
                 )}
               </div>
