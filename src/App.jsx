@@ -702,7 +702,7 @@ export default function App() {
                 {travelers.length > 0 && collectorName !== 'NILL' && (
                   <>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-                      <div className="upi-setup-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
+                      <div className="upi-setup-row">
                         <div className="form-group" style={{ marginBottom: 0 }}>
                           <label className="form-label" htmlFor="provider-select">UPI App / ID</label>
                           <select
