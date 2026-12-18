@@ -77,7 +77,7 @@ body {
 .app-container {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 2rem 1.5rem;
+  padding: 2rem 1.5rem calc(6.5rem + env(safe-area-inset-bottom));
   display: grid;
   grid-template-columns: 1fr;
   gap: 2rem;
@@ -87,7 +87,7 @@ body {
 @media (min-width: 1024px) {
   .app-container {
     grid-template-columns: 1fr 380px;
-    padding: 3rem 2rem;
+    padding: 3rem 2rem 3rem 6.5rem;
   }
   
   .app-container.full-width {
@@ -850,6 +850,16 @@ body {
   position: relative;
   padding: 0 1rem;
   margin-top: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .app-header {
+    margin-bottom: 1rem;
+  }
+
+  .nav-tabs {
+    margin-bottom: 1rem;
+  }
 }
 
 .stepper-line {
@@ -1934,6 +1944,464 @@ body {
 
 .toggle-container-sm .toggle-wrap {
   margin-bottom: 0;
+}
+
+/* =========================================================
+   Floating Pill Bottom Nav & Long-Press Info Tooltip
+   ========================================================= */
+.floating-nav-wrapper {
+  position: fixed;
+  bottom: max(0.85rem, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 1.5rem), 420px);
+  z-index: 100;
+  pointer-events: none;
+}
+
+.floating-nav-pill {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  padding: 0.45rem 0.6rem;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 32, 42, 0.88) 0%,
+    rgba(10, 15, 22, 0.94) 100%
+  );
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.floating-nav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.55rem 0.5rem;
+  background: transparent;
+  border: none;
+  border-radius: 9999px;
+  color: rgba(203, 213, 225, 0.72);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s ease, transform 0.15s ease;
+  z-index: 1;
+}
+
+.floating-nav-item:hover {
+  color: var(--text-primary);
+}
+
+.floating-nav-item.held {
+  transform: scale(0.95);
+}
+
+.floating-nav-item.active,
+.floating-nav-item.held {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.floating-nav-glow {
+  position: absolute;
+  inset: -14px -8px -6px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    rgba(34, 211, 238, 0.58) 0%,
+    rgba(20, 184, 166, 0.24) 42%,
+    transparent 72%
+  );
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.floating-nav-item.active .floating-nav-glow,
+.floating-nav-item.held .floating-nav-glow {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.floating-nav-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.floating-nav-item.active .floating-nav-icon-wrap,
+.floating-nav-item.held .floating-nav-icon-wrap {
+  filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.65));
+}
+
+.floating-nav-sparkle {
+  position: absolute;
+  top: -5px;
+  right: -10px;
+  font-size: 0.72rem;
+  color: #a5f3fc;
+  text-shadow: 0 0 10px rgba(34, 211, 238, 0.9);
+  pointer-events: none;
+  animation: floatingSparkle 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes floatingSparkle {
+  from {
+    opacity: 0.65;
+    transform: scale(0.85) rotate(0deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.1) rotate(12deg);
+  }
+}
+
+.floating-nav-label {
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+/* Long-press Tooltip */
+.floating-tooltip {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  width: min(290px, calc(100vw - 2rem));
+  padding: 0.95rem 1rem 0.85rem;
+  border-radius: 16px;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 32, 46, 0.95) 0%,
+    rgba(13, 20, 30, 0.97) 100%
+  );
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(34, 211, 238, 0.55);
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.75),
+    0 0 24px rgba(6, 182, 212, 0.2);
+  color: var(--text-primary);
+  pointer-events: none;
+  animation: tooltipPopIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.floating-tooltip.align-left {
+  left: 0;
+}
+
+.floating-tooltip.align-center {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.floating-tooltip.align-right {
+  right: 0;
+}
+
+.floating-tooltip-arrow {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  width: 12px;
+  height: 12px;
+  background: rgba(13, 20, 30, 0.97);
+  border-right: 1px solid rgba(34, 211, 238, 0.55);
+  border-bottom: 1px solid rgba(34, 211, 238, 0.55);
+  transform: rotate(45deg);
+  pointer-events: none;
+  z-index: 101;
+}
+
+.floating-tooltip-arrow.align-left {
+  left: calc(16.666% - 4px);
+}
+
+.floating-tooltip-arrow.align-center {
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.floating-tooltip-arrow.align-right {
+  right: calc(16.666% - 4px);
+}
+
+.floating-tooltip-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.floating-tooltip-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  color: #051118;
+  box-shadow: 0 0 12px rgba(6, 182, 212, 0.55);
+  flex-shrink: 0;
+}
+
+.floating-tooltip-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.floating-tooltip-desc {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: rgba(226, 232, 240, 0.88);
+  margin-bottom: 0.65rem;
+}
+
+.floating-tooltip-hint {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: rgba(203, 213, 225, 0.85);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9999px;
+  padding: 0.22rem 0.6rem;
+}
+
+@keyframes tooltipPopIn {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* EV Compare & Fuel Spent grids */
+.ev-compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 480px) {
+  .ev-compare-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.spent-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+}
+
+@media (min-width: 640px) {
+  .spent-stats-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.spent-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-sm);
+  background: rgba(10, 12, 16, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.spent-stat-card.highlight {
+  border-color: rgba(6, 182, 212, 0.35);
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.08), rgba(20, 184, 166, 0.06));
+}
+
+.spent-stat-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.spent-stat-label svg {
+  color: var(--accent-cyan);
+}
+
+.spent-stat-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.spent-stat-value.accent {
+  color: var(--accent-teal);
+  text-shadow: 0 0 12px rgba(20, 184, 166, 0.3);
+}
+
+/* Laptop / Desktop: Vertical Left Floating Rail */
+@media (min-width: 1024px) {
+  .floating-nav-wrapper {
+    top: 50%;
+    left: 1.5rem;
+    bottom: auto;
+    width: auto;
+    transform: translateY(-50%);
+  }
+
+  .floating-nav-pill {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.65rem 0.55rem;
+    background: linear-gradient(
+      180deg,
+      rgba(22, 34, 48, 0.78) 0%,
+      rgba(13, 21, 32, 0.88) 100%
+    );
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    overflow: visible;
+  }
+
+  .floating-nav-item {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    gap: 0;
+    color: rgba(103, 232, 249, 0.75);
+  }
+
+  .floating-nav-item:hover {
+    color: #a5f3fc;
+  }
+
+  .floating-nav-item.active,
+  .floating-nav-item.held {
+    color: #67e8f9;
+  }
+
+  .floating-nav-glow {
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at center,
+      rgba(34, 211, 238, 0.38) 0%,
+      rgba(6, 182, 212, 0.22) 55%,
+      rgba(6, 182, 212, 0.08) 100%
+    );
+    border: 1px solid rgba(34, 211, 238, 0.28);
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+    transform: scale(0.85);
+  }
+
+  .floating-nav-item.active .floating-nav-glow,
+  .floating-nav-item.held .floating-nav-glow {
+    transform: scale(1);
+  }
+
+  .floating-nav-label,
+  .floating-nav-sparkle {
+    display: none;
+  }
+
+  /* Side Tooltip popping out to the right */
+  .floating-tooltip {
+    bottom: auto;
+    left: calc(100% + 14px);
+    right: auto;
+    width: 280px;
+    animation: tooltipPopInSide 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .floating-tooltip.align-left {
+    top: 0;
+    left: calc(100% + 14px);
+    transform: none;
+  }
+
+  .floating-tooltip.align-center {
+    top: 50%;
+    left: calc(100% + 14px);
+    transform: translateY(-50%);
+  }
+
+  .floating-tooltip.align-right {
+    top: auto;
+    bottom: 0;
+    left: calc(100% + 14px);
+    right: auto;
+    transform: none;
+  }
+
+  .floating-tooltip-arrow {
+    bottom: auto;
+    left: calc(100% + 8px);
+    right: auto;
+    border-right: none;
+    border-bottom: 1px solid rgba(34, 211, 238, 0.55);
+    border-left: 1px solid rgba(34, 211, 238, 0.55);
+    border-top: none;
+    animation: tooltipPopInSide 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .floating-tooltip-arrow.align-left {
+    top: calc(0.65rem + 24px - 6px);
+    left: calc(100% + 8px);
+    transform: rotate(45deg);
+  }
+
+  .floating-tooltip-arrow.align-center {
+    top: 50%;
+    left: calc(100% + 8px);
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .floating-tooltip-arrow.align-right {
+    top: auto;
+    bottom: calc(0.65rem + 24px - 6px);
+    left: calc(100% + 8px);
+    right: auto;
+    transform: rotate(45deg);
+  }
+}
+
+@keyframes tooltipPopInSide {
+  from {
+    opacity: 0;
+    translate: -6px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 

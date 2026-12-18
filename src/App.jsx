@@ -21,6 +21,9 @@ import {
 } from 'lucide-react';
 import QRCodeDisplay from './components/QRCodeDisplay';
 import HistoryLog from './components/HistoryLog';
+import FloatingNavBar from './components/FloatingNavBar';
+import EvCompare from './components/EvCompare';
+import FuelSpentSummary from './components/FuelSpentSummary';
 
 function formatUpiTarget(appSelected, inputValue) {
   const trimmed = (inputValue || '').trim();
@@ -89,6 +92,7 @@ export default function App() {
   const [saveSuccess, setSaveSuccess] = useState(false);
   
   // View and process wizard state
+  const [activeSection, setActiveSection] = useState('home'); // 'home' | 'ev' | 'spent'
   const [activeTab, setActiveTab] = useState('calculator'); // 'calculator' | 'history'
   const [currentStep, setCurrentStep] = useState(1); // 1, 2, 3, 4
   const [paidTravelers, setPaidTravelers] = useState({});
@@ -415,6 +419,7 @@ export default function App() {
     }
 
     // Switch view to calculator and jump directly to Step 4 (UPI UI)
+    setActiveSection('home');
     setActiveTab('calculator');
     setCurrentStep(4);
   };
@@ -443,28 +448,44 @@ export default function App() {
         </div>
       </header>
 
-      {/* Navigation Tabs */}
-      <div className="nav-tabs">
-        <button 
-          className={`nav-tab ${activeTab === 'calculator' ? 'active' : ''}`}
-          onClick={() => setActiveTab('calculator')}
-        >
-          <Fuel size={18} />
-          Calculator
-        </button>
-        <button 
-          className={`nav-tab ${activeTab === 'history' ? 'active' : ''}`}
-          onClick={() => setActiveTab('history')}
-        >
-          <History size={18} />
-          Trip History
-          {history.length > 0 && (
-            <span className="nav-tab-badge">{history.length}</span>
-          )}
-        </button>
-      </div>
+      {/* Navigation Tabs (Home section) */}
+      {activeSection === 'home' && (
+        <div className="nav-tabs">
+          <button 
+            className={`nav-tab ${activeTab === 'calculator' ? 'active' : ''}`}
+            onClick={() => setActiveTab('calculator')}
+          >
+            <Fuel size={18} />
+            Calculator
+          </button>
+          <button 
+            className={`nav-tab ${activeTab === 'history' ? 'active' : ''}`}
+            onClick={() => setActiveTab('history')}
+          >
+            <History size={18} />
+            Trip History
+            {history.length > 0 && (
+              <span className="nav-tab-badge">{history.length}</span>
+            )}
+          </button>
+        </div>
+      )}
 
-      {activeTab === 'calculator' ? (
+      {activeSection === 'ev' ? (
+        <EvCompare
+          initialDistance={parsedDistance}
+          initialMileage={parsedMileage}
+          initialFuelPrice={parsedFuelPrice}
+        />
+      ) : activeSection === 'spent' ? (
+        <FuelSpentSummary
+          history={history}
+          onReload={handleReloadHistory}
+          onDelete={handleDeleteHistoryItem}
+          onClearAll={handleClearAllHistory}
+          onUpdatePaymentStatus={handleUpdateHistoryPaymentStatus}
+        />
+      ) : activeTab === 'calculator' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', maxWidth: currentStep === 4 ? '100%' : '600px', margin: '0 auto', width: '100%' }}>
           
           {/* Stepper Wizard Progress Bar */}
@@ -1111,6 +1132,11 @@ export default function App() {
           />
         </div>
       )}
+
+      <FloatingNavBar
+        activeSection={activeSection}
+        onSelectSection={setActiveSection}
+      />
     </div>
   );
 }
