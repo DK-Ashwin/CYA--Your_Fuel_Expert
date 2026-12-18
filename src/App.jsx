@@ -24,6 +24,7 @@ import HistoryLog from './components/HistoryLog';
 import FloatingNavBar from './components/FloatingNavBar';
 import EvCompare from './components/EvCompare';
 import FuelSpentSummary from './components/FuelSpentSummary';
+import CarFuelTracker from './components/CarFuelTracker';
 
 function formatUpiTarget(appSelected, inputValue) {
   const trimmed = (inputValue || '').trim();
@@ -92,7 +93,7 @@ export default function App() {
   const [saveSuccess, setSaveSuccess] = useState(false);
   
   // View and process wizard state
-  const [activeSection, setActiveSection] = useState('home'); // 'home' | 'ev' | 'spent'
+  const [activeSection, setActiveSection] = useState('home'); // 'home' | 'ev' | 'spent' | 'car'
   const [activeTab, setActiveTab] = useState('calculator'); // 'calculator' | 'history'
   const [currentStep, setCurrentStep] = useState(1); // 1, 2, 3, 4
   const [paidTravelers, setPaidTravelers] = useState({});
@@ -485,6 +486,8 @@ export default function App() {
           onClearAll={handleClearAllHistory}
           onUpdatePaymentStatus={handleUpdateHistoryPaymentStatus}
         />
+      ) : activeSection === 'car' ? (
+        <CarFuelTracker />
       ) : activeTab === 'calculator' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', maxWidth: currentStep === 4 ? '100%' : '600px', margin: '0 auto', width: '100%' }}>
           

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Home, Fuel, Info } from 'lucide-react';
+import { Home, Fuel, Info, Car } from 'lucide-react';
 
 const LONG_PRESS_MS = 420;
 
@@ -54,8 +54,17 @@ const NAV_ITEMS = [
     tooltipTitle: 'Total Fuel Spent',
     tooltipDescription:
       'View cumulative fuel costs, lifetime fuel consumption, and trip expense history.',
-    align: 'right',
+    align: 'center',
     Icon: Fuel,
+  },
+  {
+    id: 'car',
+    label: 'Total',
+    tooltipTitle: 'Check How Much Money Spend',
+    tooltipDescription:
+      'Check how much you have spent on fuel for your car using odometer reading, average mileage, and fuel price.',
+    align: 'right',
+    Icon: Car,
   },
 ];
 
@@ -108,14 +117,22 @@ export default function FloatingNavBar({ activeSection, onSelectSection }) {
     onSelectSection(itemId);
   };
 
-  const activeTooltipItem = NAV_ITEMS.find((item) => item.id === tooltipId);
+  const activeTooltipIndex = NAV_ITEMS.findIndex((item) => item.id === tooltipId);
+  const activeTooltipItem = activeTooltipIndex >= 0 ? NAV_ITEMS[activeTooltipIndex] : null;
 
   return (
-    <nav className="floating-nav-wrapper" aria-label="Primary navigation">
+    <nav
+      className="floating-nav-wrapper"
+      aria-label="Primary navigation"
+      style={{
+        '--slot-count': NAV_ITEMS.length,
+        '--slot-index': activeTooltipIndex >= 0 ? activeTooltipIndex : 0,
+      }}
+    >
       {activeTooltipItem && (
         <>
           <div
-            className={`floating-tooltip align-${activeTooltipItem.align}`}
+            className={`floating-tooltip align-${activeTooltipItem.align} slot-${activeTooltipIndex}`}
             role="tooltip"
           >
             <div className="floating-tooltip-header">
@@ -134,7 +151,7 @@ export default function FloatingNavBar({ activeSection, onSelectSection }) {
             </div>
           </div>
           <span
-            className={`floating-tooltip-arrow align-${activeTooltipItem.align}`}
+            className={`floating-tooltip-arrow align-${activeTooltipItem.align} slot-${activeTooltipIndex}`}
             aria-hidden="true"
           />
         </>
