@@ -25,6 +25,8 @@ import FloatingNavBar from './components/FloatingNavBar';
 import EvCompare from './components/EvCompare';
 import FuelSpentSummary from './components/FuelSpentSummary';
 import CarFuelTracker from './components/CarFuelTracker';
+import InfoHintPill from './components/InfoHintPill';
+import CGestureScreenshot from './components/CGestureScreenshot';
 
 function formatUpiTarget(appSelected, inputValue) {
   const trimmed = (inputValue || '').trim();
@@ -447,6 +449,7 @@ export default function App() {
           <h1 className="logo-text">CYA!</h1>
           <span className="logo-badge">UPI Ready</span>
         </div>
+        <InfoHintPill />
       </header>
 
       {/* Navigation Tabs (Home section) */}
@@ -1140,6 +1143,8 @@ export default function App() {
         activeSection={activeSection}
         onSelectSection={setActiveSection}
       />
+
+      <CGestureScreenshot />
     </div>
   );
 }
