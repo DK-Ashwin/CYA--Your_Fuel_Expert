@@ -1,0 +1,26 @@
+so make it into diff sections like during the process it should only show on process at a time aftr the first step then the next one like that at the end the upi design....and in the upi ui on the top it should also give a drop down list to mark manually who all has paid the due and after every one has completed the payment the history should show in green color and give a completed badge.and the next thing to do is while viewing the history it should show everything in a scroll view
+
+NEW\\
+so i need one more thing after the payment is complete i need you to lock the qr and the payment marker option locked so no one can change it..and only a 4 digit key can unlock the qr again and the market option..this key should be set by the person whoes qr is going to be used
+
+without giving an option to save history it should automatically save to history
+
+18 AUG,
+there is a bug even if there is no phone number entered it goes to the next page..So just do a thing, in the drop down list of the payment settlement add an option called NILL...if the option is NILL disable the upi id/app option and display the next option..
+
+new//
+in the payment settlement ..instead of putting the nill in upi app/id i want it to be in who is collecting the money so that when nill it given as the input the upi app/id option will not be there  
+
+
+
+26 Aug,2026
+in the summary breakdown ...under scan to pay give an option change the type of UPI APP/ID
+
+new//
+give an option for google pay tto...
+in pay via upi app feature,if the input is googlepay it should redirect to google pay, in the same way for all others
+
+
+27 Aug
+new//
+i chose google pay feature and when i proceeded to the payment the money credited to paytm
