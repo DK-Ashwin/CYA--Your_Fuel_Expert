@@ -80,7 +80,6 @@ body {
   padding: 2rem 1.5rem;
   display: grid;
   grid-template-columns: 1fr;
-  align-content: start;
   gap: 2rem;
   min-height: 100vh;
 }
@@ -851,30 +850,6 @@ body {
   position: relative;
   padding: 0 1rem;
   margin-top: 0.5rem;
-}
-
-@media (max-width: 768px) {
-  .app-container {
-    gap: 1rem;
-    padding: 1.25rem 1rem;
-  }
-
-  .app-header {
-    margin-bottom: 0;
-  }
-
-  .nav-tabs {
-    margin-bottom: 0;
-    padding-bottom: 0.5rem;
-  }
-
-  .nav-tab.active::after {
-    bottom: -0.5rem;
-  }
-
-  .stepper-container {
-    margin-top: 0;
-  }
 }
 
 .stepper-line {
