@@ -24,3 +24,6 @@ in pay via upi app feature,if the input is googlepay it should redirect to googl
 27 Aug
 new//
 i chose google pay feature and when i proceeded to the payment the money credited to paytm
+
+18 dec
+add info at top to check total fuel amount spent
