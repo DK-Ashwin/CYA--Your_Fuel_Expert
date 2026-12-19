@@ -2059,9 +2059,9 @@ body {
 .floating-nav-pill {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   align-items: center;
-  padding: 0.45rem 0.4rem;
+  padding: 0.45rem 0.6rem;
   border-radius: 9999px;
   background: linear-gradient(
     180deg,
@@ -2232,7 +2232,7 @@ body {
 .floating-tooltip-arrow.align-left,
 .floating-tooltip-arrow.align-center,
 .floating-tooltip-arrow.align-right {
-  left: calc(0.4rem + (var(--slot-index, 0) + 0.5) * ((100% - 0.8rem) / var(--slot-count, 4)));
+  left: calc(0.6rem + (var(--slot-index, 0) + 0.5) * ((100% - 1.2rem) / var(--slot-count, 3)));
   right: auto;
   transform: translateX(-50%) rotate(45deg);
 }
@@ -2292,7 +2292,7 @@ body {
   }
 }
 
-/* EV Compare & Fuel Spent grids */
+/* EV Compare grid */
 .ev-compare-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2303,57 +2303,6 @@ body {
   .ev-compare-grid {
     grid-template-columns: 1fr;
   }
-}
-
-.spent-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.85rem;
-}
-
-@media (min-width: 640px) {
-  .spent-stats-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.spent-stat-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding: 0.9rem 1rem;
-  border-radius: var(--radius-sm);
-  background: rgba(10, 12, 16, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.spent-stat-card.highlight {
-  border-color: rgba(6, 182, 212, 0.35);
-  background: linear-gradient(135deg, rgba(6, 182, 212, 0.08), rgba(20, 184, 166, 0.06));
-}
-
-.spent-stat-label {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.74rem;
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
-.spent-stat-label svg {
-  color: var(--accent-cyan);
-}
-
-.spent-stat-value {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.spent-stat-value.accent {
-  color: var(--accent-teal);
-  text-shadow: 0 0 12px rgba(20, 184, 166, 0.3);
 }
 
 /* Laptop / Desktop: Vertical Left Floating Rail */

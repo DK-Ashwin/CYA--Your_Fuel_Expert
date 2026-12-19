@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Home, Fuel, Info, Car } from 'lucide-react';
+import { Home, Info, Car } from 'lucide-react';
 
 const LONG_PRESS_MS = 420;
 
@@ -47,15 +47,6 @@ const NAV_ITEMS = [
       'Compare petrol or diesel trip costs against EV charging costs and see estimated savings.',
     align: 'center',
     Icon: EvCarIcon,
-  },
-  {
-    id: 'spent',
-    label: 'Fuel Spent',
-    tooltipTitle: 'Total Fuel Spent',
-    tooltipDescription:
-      'View cumulative fuel costs, lifetime fuel consumption, and trip expense history.',
-    align: 'center',
-    Icon: Fuel,
   },
   {
     id: 'car',

@@ -23,7 +23,6 @@ import QRCodeDisplay from './components/QRCodeDisplay';
 import HistoryLog from './components/HistoryLog';
 import FloatingNavBar from './components/FloatingNavBar';
 import EvCompare from './components/EvCompare';
-import FuelSpentSummary from './components/FuelSpentSummary';
 import CarFuelTracker from './components/CarFuelTracker';
 import InfoHintPill from './components/InfoHintPill';
 import CGestureScreenshot from './components/CGestureScreenshot';
@@ -95,7 +94,7 @@ export default function App() {
   const [saveSuccess, setSaveSuccess] = useState(false);
   
   // View and process wizard state
-  const [activeSection, setActiveSection] = useState('home'); // 'home' | 'ev' | 'spent' | 'car'
+  const [activeSection, setActiveSection] = useState('home'); // 'home' | 'ev' | 'car'
   const [activeTab, setActiveTab] = useState('calculator'); // 'calculator' | 'history'
   const [currentStep, setCurrentStep] = useState(1); // 1, 2, 3, 4
   const [paidTravelers, setPaidTravelers] = useState({});
@@ -480,14 +479,6 @@ export default function App() {
           initialDistance={parsedDistance}
           initialMileage={parsedMileage}
           initialFuelPrice={parsedFuelPrice}
-        />
-      ) : activeSection === 'spent' ? (
-        <FuelSpentSummary
-          history={history}
-          onReload={handleReloadHistory}
-          onDelete={handleDeleteHistoryItem}
-          onClearAll={handleClearAllHistory}
-          onUpdatePaymentStatus={handleUpdateHistoryPaymentStatus}
         />
       ) : activeSection === 'car' ? (
         <CarFuelTracker />
