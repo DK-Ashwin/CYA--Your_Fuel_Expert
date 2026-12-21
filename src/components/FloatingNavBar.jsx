@@ -62,8 +62,16 @@ const NAV_ITEMS = [
 export default function FloatingNavBar({ activeSection, onSelectSection }) {
   const [tooltipId, setTooltipId] = useState(null);
   const [pressedId, setPressedId] = useState(null);
+  const [isGliding, setIsGliding] = useState(false);
   const timerRef = useRef(null);
+  const glideTimerRef = useRef(null);
   const longPressedRef = useRef(false);
+
+  const activeIndex = Math.max(
+    0,
+    NAV_ITEMS.findIndex((item) => item.id === activeSection)
+  );
+  const prevIndexRef = useRef(activeIndex);
 
   const clearPressTimer = () => {
     if (timerRef.current) {
@@ -73,8 +81,21 @@ export default function FloatingNavBar({ activeSection, onSelectSection }) {
   };
 
   useEffect(() => {
-    return () => clearPressTimer();
+    return () => {
+      clearPressTimer();
+      if (glideTimerRef.current) clearTimeout(glideTimerRef.current);
+    };
   }, []);
+
+  useEffect(() => {
+    if (prevIndexRef.current === activeIndex) return;
+    prevIndexRef.current = activeIndex;
+    setIsGliding(true);
+    if (glideTimerRef.current) clearTimeout(glideTimerRef.current);
+    glideTimerRef.current = setTimeout(() => {
+      setIsGliding(false);
+    }, 380);
+  }, [activeIndex]);
 
   const handlePointerDown = (itemId) => {
     clearPressTimer();
@@ -118,6 +139,7 @@ export default function FloatingNavBar({ activeSection, onSelectSection }) {
       style={{
         '--slot-count': NAV_ITEMS.length,
         '--slot-index': activeTooltipIndex >= 0 ? activeTooltipIndex : 0,
+        '--active-index': activeIndex,
       }}
     >
       {activeTooltipItem && (
@@ -149,6 +171,10 @@ export default function FloatingNavBar({ activeSection, onSelectSection }) {
       )}
 
       <div className="floating-nav-pill">
+        <span
+          className={`floating-nav-glider ${isGliding ? 'gliding' : ''}`}
+          aria-hidden="true"
+        />
         {NAV_ITEMS.map(({ id, label, Icon }) => {
           const isActive = activeSection === id;
           const isHeld = pressedId === id || tooltipId === id;
